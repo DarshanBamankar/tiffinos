@@ -1,0 +1,50 @@
+name: Backend CI
+
+# 1. WHEN to wake up (only when backend or this CI file changes)
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend-ci.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend-ci.yml"
+
+# 2. SAFETY: CI only needs to read your code
+permissions:
+  contents: read
+
+# 3. WHAT the fresh cloud computer runs
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend  # run all shell commands inside backend/
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5   # check latest major version tag if needed
+        with:
+          enable-cache: true          # speeds up future runs
+
+      - name: Install dependencies (strict lockfile)
+        run: uv sync --locked
+
+      - name: Lint with Ruff
+        run: uv run ruff check .
+
+      - name: Check formatting with Ruff
+        run: uv run ruff format --check .
+
+      - name: Type-check with Mypy
+        run: uv run mypy src tests
+
+      - name: Run tests with Pytest
+        run: uv run pytest
