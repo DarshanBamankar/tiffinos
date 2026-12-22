@@ -27,10 +27,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up uv
-        uses: astral-sh/setup-uv@v5   # check latest major version tag if needed
+        uses: astral-sh/setup-uv@v5 
         with:
           enable-cache: true          # speeds up future runs
 
